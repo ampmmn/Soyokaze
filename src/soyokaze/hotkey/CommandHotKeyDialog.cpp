@@ -2,6 +2,7 @@
 #include "framework.h"
 #include "hotkey/CommandHotKeyDialog.h"
 #include "hotkey/CommandHotKeyManager.h"
+#include "hotkey/HotKeyCaptureWindow.h"
 #include "utility/Accessibility.h"
 #include "resource.h"
 #include <utility>
@@ -68,6 +69,7 @@ void CommandHotKeyDialog::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CommandHotKeyDialog, launcherapp::control::SinglePageDialog)
 	ON_COMMAND(IDC_CHECK_HOTKEY, UpdateStatus)
+	ON_BN_CLICKED(IDC_BUTTON_BROWSE, OnCaptureKey)
 	ON_CBN_SELCHANGE(IDC_COMBO_TYPE, UpdateStatus)
 	ON_COMMAND(IDC_CHECK_SHIFT, UpdateStatus)
 	ON_COMMAND(IDC_CHECK_ALT, UpdateStatus)
@@ -159,6 +161,7 @@ void CommandHotKeyDialog::UpdateStatus()
 
 	UpdateCtrlState(IDC_COMBO_VK, true, mIsUseHotKey != FALSE);
 	UpdateCtrlState(IDC_COMBO_TYPE, true, mIsUseHotKey != FALSE);
+	UpdateCtrlState(IDC_BUTTON_BROWSE, true, mIsUseHotKey != FALSE && isHotKeySelected);
 
 	bool isOK = true;
 	if (mIsUseHotKey) {
@@ -171,6 +174,30 @@ void CommandHotKeyDialog::UpdateStatus()
 	}
 
 	GetDlgItem(IDOK)->EnableWindow(isOK);
+	UpdateData(FALSE);
+}
+
+/**
+  キャプチャしたキー入力をコマンド用ホットキー設定に反映する
+*/
+void CommandHotKeyDialog::OnCaptureKey()
+{
+	if (UpdateData() == FALSE || mIsUseHotKey == FALSE || mHotKeyType == TYPE_LOCAL_SANDS) {
+		return;
+	}
+
+	HotKeyCaptureWindow captureWindow;
+	HOTKEY_ATTR capturedAttr;
+	bool allowWin = mHotKeyType == TYPE_GLOBAL;
+	if (captureWindow.Capture(this, capturedAttr, allowWin) == false) {
+		return;
+	}
+
+	mHotKeyAttr.mHotKeyAttr = capturedAttr;
+	mHotKeyAttr.mIsGlobal = allowWin;
+	mVK = capturedAttr.mVirtualKeyIdx;
+	UpdateData(FALSE);
+	UpdateStatus();
 	UpdateData(FALSE);
 }
 

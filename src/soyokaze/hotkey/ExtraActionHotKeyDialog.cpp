@@ -2,6 +2,7 @@
 #include "framework.h"
 #include "hotkey/ExtraActionHotKeyDialog.h"
 #include "hotkey/CommandHotKeyManager.h"
+#include "hotkey/HotKeyCaptureWindow.h"
 #include "utility/Accessibility.h"
 #include "resource.h"
 #include <utility>
@@ -39,6 +40,7 @@ BEGIN_MESSAGE_MAP(ExtraActionHotKeyDialog, launcherapp::control::SinglePageDialo
 	ON_COMMAND(IDC_CHECK_ALT, UpdateStatus)
 	ON_COMMAND(IDC_CHECK_CTRL, UpdateStatus)
 	ON_COMMAND(IDC_CHECK_WIN, UpdateStatus)
+	ON_BN_CLICKED(IDC_BUTTON_BROWSE, OnCaptureKey)
 	ON_CBN_SELCHANGE(IDC_COMBO_VK, UpdateStatus)
 	ON_WM_CTLCOLOR()
 END_MESSAGE_MAP()
@@ -54,6 +56,8 @@ BOOL ExtraActionHotKeyDialog::OnInitDialog()
 
 	// 初期値を覚えておく
 	mHotKeyAttrInit = mHotKeyAttr;
+	GetDlgItem(IDC_BUTTON_BROWSE)->ShowWindow(SW_SHOW);
+	GetDlgItem(IDC_CHECK_WIN)->EnableWindow(FALSE);
 
 	UpdateStatus();
 
@@ -80,6 +84,27 @@ void ExtraActionHotKeyDialog::UpdateStatus()
 	bool isOK = UpdateStatusForHotKey();
 
 	GetDlgItem(IDOK)->EnableWindow(isOK);
+	UpdateData(FALSE);
+}
+
+/**
+  キャプチャしたキー入力を追加アクションのホットキー設定に反映する
+*/
+void ExtraActionHotKeyDialog::OnCaptureKey()
+{
+	if (UpdateData() == FALSE) {
+		return;
+	}
+
+	HotKeyCaptureWindow captureWindow;
+	HOTKEY_ATTR capturedAttr;
+	if (captureWindow.Capture(this, capturedAttr, false) == false) {
+		return;
+	}
+	mHotKeyAttr = capturedAttr;
+	mVK = capturedAttr.mVirtualKeyIdx;
+	UpdateData(FALSE);
+	UpdateStatus();
 	UpdateData(FALSE);
 }
 

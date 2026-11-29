@@ -116,6 +116,7 @@
     <ClCompile Include="..\testcode\soyokaze\hotkey\CommandHotKeyMappingsTest.cpp" />
     <ClCompile Include="..\testcode\soyokaze\hotkey\HotKeyAttributeTest.cpp" />
     <ClCompile Include="..\testcode\soyokaze\hotkey\HotKeyControlTest.cpp" />
+    <ClCompile Include="..\testcode\soyokaze\hotkey\HotKeyCaptureWindowTest.cpp" />
     <ClCompile Include="..\testcode\soyokaze\icon\AppIconTest.cpp" />
     <ClCompile Include="..\testcode\soyokaze\icon\IconLoaderTest.cpp" />
     <ClCompile Include="..\testcode\soyokaze\logger\ResourceUsageMonitorTest.cpp" />

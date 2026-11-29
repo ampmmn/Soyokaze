@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "framework.h"
 #include "AppHotKeyDialog.h"
+#include "hotkey/HotKeyCaptureWindow.h"
 #include "utility/Accessibility.h"
 #include "resource.h"
 #include <utility>
@@ -50,6 +51,7 @@ BEGIN_MESSAGE_MAP(AppHotKeyDialog, launcherapp::control::SinglePageDialog)
 	ON_COMMAND(IDC_CHECK_WIN, OnUpdateStatus)
 	ON_COMMAND(IDC_CHECK_HOTKEY, OnUpdateStatus)
 	ON_COMMAND(IDC_CHECK_HOTKEY2, OnUpdateStatus)
+	ON_BN_CLICKED(IDC_BUTTON_BROWSE, OnCaptureKey)
 	ON_CBN_SELCHANGE(IDC_COMBO_VK, OnUpdateStatus)
 	ON_CBN_SELCHANGE(IDC_COMBO_VKMODFIRST, OnUpdateStatus)
 	ON_CBN_SELCHANGE(IDC_COMBO_VKMODSECOND, OnUpdateStatus)
@@ -160,6 +162,26 @@ void AppHotKeyDialog::OnUpdateStatus()
 	UpdateData(FALSE);
 }
 
+/**
+  キャプチャしたキー入力をホットキー設定に反映する
+*/
+void AppHotKeyDialog::OnCaptureKey()
+{
+	if (UpdateData() == FALSE || mIsEnableHotKey == FALSE) {
+		return;
+	}
+
+	HotKeyCaptureWindow captureWindow;
+	HOTKEY_ATTR capturedAttr;
+	if (captureWindow.Capture(this, capturedAttr, true) == false) {
+		return;
+	}
+	mHotKeyAttr = capturedAttr;
+	UpdateData(FALSE);
+	UpdateStatus();
+	UpdateData(FALSE);
+}
+
 bool AppHotKeyDialog::UpdateStatus()
 {
 	mMessage.Empty();
@@ -172,6 +194,8 @@ bool AppHotKeyDialog::UpdateStatus()
 	GetDlgItem(IDC_CHECK_ALT)->EnableWindow(mIsEnableHotKey);
 	GetDlgItem(IDC_CHECK_WIN)->EnableWindow(mIsEnableHotKey);
 	GetDlgItem(IDC_COMBO_VK)->EnableWindow(mIsEnableHotKey);
+	GetDlgItem(IDC_BUTTON_BROWSE)->ShowWindow(SW_SHOW);
+	GetDlgItem(IDC_BUTTON_BROWSE)->EnableWindow(mIsEnableHotKey);
 
 	GetDlgItem(IDC_COMBO_VKMODFIRST)->EnableWindow(mIsEnableModifieHotKey);
 	GetDlgItem(IDC_COMBO_VKMODSECOND)->EnableWindow(mIsEnableModifieHotKey);

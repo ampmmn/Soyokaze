@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "framework.h"
 #include "HotKeyDialog.h"
+#include "hotkey/HotKeyCaptureWindow.h"
 #include "utility/Accessibility.h"
 #include "resource.h"
 #include <utility>
@@ -42,6 +43,7 @@ BEGIN_MESSAGE_MAP(HotKeyDialog, launcherapp::control::SinglePageDialog)
 	ON_COMMAND(IDC_CHECK_ALT, UpdateStatus)
 	ON_COMMAND(IDC_CHECK_CTRL, UpdateStatus)
 	ON_COMMAND(IDC_CHECK_WIN, UpdateStatus)
+	ON_BN_CLICKED(IDC_BUTTON_BROWSE, OnCaptureKey)
 	ON_CBN_SELCHANGE(IDC_COMBO_VK, UpdateStatus)
 	ON_WM_CTLCOLOR()
 END_MESSAGE_MAP()
@@ -54,6 +56,10 @@ void HotKeyDialog::GetAttribute(HOTKEY_ATTR& attr)
 BOOL HotKeyDialog::OnInitDialog()
 {
 	__super::OnInitDialog();
+	mHotKeyAttr.mUseWin = false;
+	UpdateData(FALSE);
+	GetDlgItem(IDC_CHECK_WIN)->EnableWindow(FALSE);
+	GetDlgItem(IDC_BUTTON_BROWSE)->ShowWindow(SW_SHOW);
 
 	if (mTargetName.IsEmpty() == FALSE) {
 		CString caption;
@@ -74,9 +80,27 @@ BOOL HotKeyDialog::OnInitDialog()
 	return TRUE;
 }
 
+/**
+  キャプチャしたキー入力をホットキー設定に反映する
+*/
+void HotKeyDialog::OnCaptureKey()
+{
+	UpdateData();
+	HotKeyCaptureWindow captureWindow;
+	HOTKEY_ATTR capturedAttr;
+	if (captureWindow.Capture(this, capturedAttr, false) == false) {
+		return;
+	}
+	mHotKeyAttr = capturedAttr;
+	UpdateData(FALSE);
+	UpdateStatus();
+	UpdateData(FALSE);
+}
+
 void HotKeyDialog::UpdateStatus()
 {
 	UpdateData();
+	mHotKeyAttr.mUseWin = false;
 
 	if (mHotKeyAttr.IsReservedKey()) {
 		GetDlgItem(IDOK)->EnableWindow(false);

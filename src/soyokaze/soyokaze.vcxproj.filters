@@ -1131,6 +1131,9 @@
     <ClInclude Include="hotkey\AppHotKeyDialog.h">
       <Filter>hotkey</Filter>
     </ClInclude>
+    <ClInclude Include="hotkey\HotKeyCaptureWindow.h">
+      <Filter>hotkey</Filter>
+    </ClInclude>
     <ClInclude Include="macros\builtin\BaseNameMacro.h">
       <Filter>macros\builtin</Filter>
     </ClInclude>
@@ -2805,6 +2808,9 @@
       <Filter>app</Filter>
     </ClCompile>
     <ClCompile Include="hotkey\CommandHotKeyDialog.cpp">
+      <Filter>hotkey</Filter>
+    </ClCompile>
+    <ClCompile Include="hotkey\HotKeyCaptureWindow.cpp">
       <Filter>hotkey</Filter>
     </ClCompile>
     <ClCompile Include="hotkey\CommandHotKeyManager.cpp">
